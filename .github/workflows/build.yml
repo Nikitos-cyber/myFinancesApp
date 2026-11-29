@@ -1,81 +1,65 @@
-name: Build
+name: CI CD pipeline
 
 on:
   push:
-    branches: [main]
-    tags: ['v*']
+    branches: ["main"]
   pull_request:
-    branches: [main]
-  workflow_dispatch:
-
-env:
-  JAVA_VERSION: '17'
+    branches: ["main"]
 
 jobs:
-
-  build:
+  matrix-test:
+    name: Matrix test (JDK ${{ matrix.java-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java-version: ['17', '25']
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Set up JDK
+      - name: Setup JDK
         uses: actions/setup-java@v5
         with:
-          distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
-          cache: maven
+          java-version: ${{ matrix.java-version }}
+          distribution: 'temurin'
+          cache: 'maven'
 
-      - name: Build and unit tests
-        run: mvn -B clean package
-
-      - name: Verify build output
-        run: |
-          WAR=$(ls target/*.war | head -n 1)
-          echo "WAR: $WAR ($(du -h "$WAR" | cut -f1))"
-          test -s "$WAR" || { echo "::error::WAR пустой"; exit 1; }
-
-          LIST=$(unzip -Z1 "$WAR")
-          fail=0
-          for f in \
-            "WEB-INF/classes/application.properties" \
-            "WEB-INF/classes/ru/shortLinkService/controller/CommonController.class" \
-            "WEB-INF/classes/ru/shortLinkService/service/LinkService.class" \
-            "WEB-INF/views/main-page.jsp"; do
-            if grep -qx "$f" <<< "$LIST"; then
-              echo "OK    $f"
-            else
-              echo "::error::В WAR нет файла $f"
-              fail=1
-            fi
-          done
-
-          if ! grep -qi 'WEB-INF/lib/.*jstl' <<< "$LIST"; then
-            echo "::warning::В WEB-INF/lib не найден JSTL: страницы с c:forEach и c:if могут не открыться"
-          fi
-          exit $fail
-
-      - name: Upload WAR
-        uses: actions/upload-artifact@v4
+      - name: Setup Maven
+        uses: stCarolas/setup-maven@v5
         with:
-          name: short-link-service-war
-          path: target/*.war
-          if-no-files-found: error
+          maven-version: 3.9.9
 
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+      - name: Run tests
+        run: mvn -B test
+
+  build-project:
+    name: Build project and package
+    needs: matrix-test
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     steps:
-      - name: Download WAR
-        uses: actions/download-artifact@v4
-        with:
-          name: short-link-service-war
+      - name: Checkout
+        uses: actions/checkout@v5
 
-      - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
+      - name: Setup JDK
+        uses: actions/setup-java@v5
         with:
-          files: '*.war'
-          generate_release_notes: true
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Setup Maven
+        uses: stCarolas/setup-maven@v5
+        with:
+          maven-version: 3.9.9
+
+      - name: Build
+        run: mvn -B clean package -DskipTests
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: app
+          path: target/*.war
+          retention-days: 14
