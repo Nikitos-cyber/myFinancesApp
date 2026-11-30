@@ -4,6 +4,7 @@ import org.springframework.stereotype.Repository;
 import ru.myFinances.entity.Budget;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -20,7 +21,9 @@ public class BudgetDao {
     }
 
     public ConcurrentHashMap<String, Set<Budget>>  getBudgetDao(){
-        return budgetDao;
+        ConcurrentHashMap<String, Set<Budget>> copy = new ConcurrentHashMap<>();
+        budgetDao.forEach((k, v) -> copy.put(k, new HashSet<>(v)));
+        return copy;
     }
 
     public Set<Budget> getAllBudgetCategoryUser(String login){

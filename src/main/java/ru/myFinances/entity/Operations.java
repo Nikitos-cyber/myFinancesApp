@@ -4,13 +4,14 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class Operations implements Serializable {
     private final LocalDateTime time;
     private final String type;
     private final String category;
     private final long amount;
-    private static long counterOperations = 0;
+    private static final AtomicLong counterOperations = new AtomicLong();
     private final long id;
 
     public Operations(String type,String category, long amount){
@@ -18,7 +19,7 @@ public class Operations implements Serializable {
         this.type = type.substring(0,1).toUpperCase(Locale.ROOT) + type.substring(1).toLowerCase(Locale.ROOT);
         this.category = category.substring(0,1).toUpperCase(Locale.ROOT) + category.substring(1).toLowerCase(Locale.ROOT);
         this.amount = type.equalsIgnoreCase("расход") ? amount * -1 : amount;
-        id = counterOperations++;
+        id = counterOperations.incrementAndGet();
     }
 
     public String getTime(){

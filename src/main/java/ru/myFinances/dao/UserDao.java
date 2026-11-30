@@ -1,7 +1,6 @@
 package ru.myFinances.dao;
 
 import org.springframework.stereotype.Repository;
-import ru.myFinances.entity.Budget;
 import ru.myFinances.entity.Card;
 import ru.myFinances.entity.Operations;
 import ru.myFinances.entity.User;
@@ -31,7 +30,7 @@ public class UserDao {
     }
 
     public ConcurrentHashMap<User, Card> getUserDao(){
-        return dao;
+       return new ConcurrentHashMap<>(dao);
     }
 
     public Card getCardUser(String login){
