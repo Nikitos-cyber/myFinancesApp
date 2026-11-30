@@ -52,4 +52,4 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
       - name: Run test
-        run: mvn -b test
+        run: mvn -B test
