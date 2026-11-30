@@ -4,6 +4,6 @@ build/
 .gitignore
 .idea/
 *.iml/
-Dokerfile*
+Dockerfile
 README.md
 docker-compose*.yml
