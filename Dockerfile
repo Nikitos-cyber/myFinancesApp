@@ -16,7 +16,7 @@ WORKDIR /app
 
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
-COPY --from=builder --chmod=appuser:appgroup /build/target/*.war app.war
+COPY --from=builder --chown=appuser:appgroup /build/target/*.war app.war
 
 USER appuser
 
