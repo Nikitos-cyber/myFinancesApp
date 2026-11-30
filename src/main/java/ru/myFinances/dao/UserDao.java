@@ -26,7 +26,7 @@ public class UserDao {
     }
 
     public void setUserDao(ConcurrentHashMap<User, Card> dao){
-        this.dao = dao;
+        this.dao = new ConcurrentHashMap<>(dao);
     }
 
     public ConcurrentHashMap<User, Card> getUserDao(){

@@ -17,7 +17,7 @@ public class BudgetDao {
     }
 
     public void setBudgetDao(ConcurrentHashMap<String, Set<Budget>> budgetDao){
-        this.budgetDao = budgetDao;
+        this.budgetDao = new ConcurrentHashMap<>(budgetDao);
     }
 
     public ConcurrentHashMap<String, Set<Budget>>  getBudgetDao(){
