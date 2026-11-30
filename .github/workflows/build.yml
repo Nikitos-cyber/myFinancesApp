@@ -1,65 +1,49 @@
-name: CI CD pipeline
+name: Build
 
 on:
-  push:
-    branches: ["main"]
-  pull_request:
-    branches: ["main"]
+  workflow_run:
+    workflows: ["Test"]
+    types: ["completed"]
 
 jobs:
-  matrix-test:
-    name: Matrix test (JDK ${{ matrix.java-version }})
+  docker:
+    name: Docker build
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        java-version: ['17', '25']
+    if: > 
+     github.event.workflow_run.conclusion == 'success' &&
+     github.event.workflow_run.event == 'push' &&
+      startsWith(github.event.workflow_run.head_branch, 'v')
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-
-      - name: Setup JDK
-        uses: actions/setup-java@v5
-        with:
-          java-version: ${{ matrix.java-version }}
-          distribution: 'temurin'
-          cache: 'maven'
-
-      - name: Setup Maven
-        uses: stCarolas/setup-maven@v5
-        with:
-          maven-version: 3.9.9
-
-      - name: Run tests
-        run: mvn -B test
-
-  build-project:
-    name: Build project and package
-    needs: matrix-test
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Setup JDK
-        uses: actions/setup-java@v5
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-          cache: 'maven'
-
-      - name: Setup Maven
-        uses: stCarolas/setup-maven@v5
-        with:
-          maven-version: 3.9.9
 
       - name: Build
-        run: mvn -B clean package -DskipTests
+        uses: docker/setup-buildx-action@v3
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v5
+      - name: Login
+        uses: docker/login-action@v3
         with:
-          name: app
-          path: target/*.war
-          retention-days: 14
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}},${{github.event.workflow_run.head_branch}}
+            type=semver,pattern ={{major}}.{{minor}},value${{github.event.workflow_run.head_branch}}
+            type=raw,value=sha-${{github.event.workflow_run.head_sha}}
+
+      - name: Push docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{steps.meta.outputs.tags}}
+          labels: ${{steps.meta.outputs.labels}}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+            
