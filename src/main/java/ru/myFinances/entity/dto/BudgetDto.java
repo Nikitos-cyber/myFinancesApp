@@ -12,8 +12,8 @@ public class BudgetDto {
     private final long balance;
 
     public BudgetDto(List<Budget> listIncome,List<Budget> listExpend, long amountIncome, long amountExpend, long balance){
-        this.listIncome = listIncome;
-        this.listExpend = listExpend;
+        this.listIncome = List.copyOf(listIncome);
+        this.listExpend = List.copyOf(listExpend);
         this.amountIncome = amountIncome;
         this.amountExpend = amountExpend;
         this.balance = balance;

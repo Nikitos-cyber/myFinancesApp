@@ -10,14 +10,15 @@ public class Operations implements Serializable {
     private final String type;
     private final String category;
     private final long amount;
-    private static long id = 0;
+    private static long counterOperations = 0;
+    private final long id;
 
     public Operations(String type,String category, long amount){
         time = LocalDateTime.now();
         this.type = type.substring(0,1).toUpperCase(Locale.ROOT) + type.substring(1).toLowerCase(Locale.ROOT);
         this.category = category.substring(0,1).toUpperCase(Locale.ROOT) + category.substring(1).toLowerCase(Locale.ROOT);
         this.amount = type.equalsIgnoreCase("расход") ? amount * -1 : amount;
-        id++;
+        id = counterOperations++;
     }
 
     public String getTime(){

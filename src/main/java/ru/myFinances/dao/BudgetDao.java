@@ -30,11 +30,8 @@ public class BudgetDao {
     }
 
     public void addBudgetCategory(String login, Budget budget){
-        if(!budgetDao.containsKey(login)) {
-            budgetDao.put(login, new HashSet<>());
-        }
-
-        budgetDao.get(login).add(budget);
+        budgetDao.computeIfAbsent(login, k -> ConcurrentHashMap.newKeySet())
+                .add(budget);
     }
 
     public Budget findBudget(String login, Budget budget){
