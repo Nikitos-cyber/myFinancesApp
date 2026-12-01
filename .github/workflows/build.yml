@@ -40,7 +40,10 @@ jobs:
             type=semver,pattern={{major}}.{{minor}},value=${{ github.event.workflow_run.head_branch }}
             type=raw,value=sha-${{ github.event.workflow_run.head_sha }}
             type=raw,value=latest
-          labels: org.opencontainers.image.title=MyFinances App
+          labels: |
+            org.opencontainers.image.title=MyFinances App
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          
 
       - name: Push docker image
         uses: docker/build-push-action@v6
