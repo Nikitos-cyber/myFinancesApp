@@ -10,7 +10,7 @@ COPY src ./src
 
 RUN mvn package -DskipTests
 
-FROM  tomcat:9.0-jre17-temurin
+FROM  tomcat:10.1-jre17-temurin
 
 RUN rm -rf /usr/local/tomcat/webapps/*
 
