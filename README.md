@@ -394,3 +394,30 @@ mvn test
 | `JasperException` в JSP | Теги `c:` не подключены: нужен URI `jakarta.tags.core` и зависимость JSTL для Jakarta EE |
 | Русский текст на странице «кракозябрами» | В начале JSP нужна директива `contentType="text/html;charset=UTF-8" pageEncoding="UTF-8"` |
 | Ошибка сборки `invalid target release` | Установлена JDK ниже 17. Поставьте JDK 17+ и выберите её в настройках проекта |
+
+## Запуск Docker
+
+```bash
+docker pull ghcr.io/nikitos-cyber/myfinancesapp:latest
+
+docker run -d \
+  --name myfinancesapp \
+  -p 8080:8080 \
+  -v myfinancesapp-data:/home/app/data \
+  ghcr.io/nikitos-cyber/myfinancesapp:latest
+```
+
+Приложение будет доступно на http://localhost:8080
+
+### Переменные окружения
+| Переменная | Описание | По умолчанию |
+|------------|----------|--------------|
+| `PORT`     | Порт внутри контейнера | `8080` |
+
+### Тома
+- `/home/app/data`: постоянные данные
+
+### Проверка происхождения образа
+```bash
+gh attestation verify oci://ghcr.io/nikitos-cyber/myfinancesapp:latest -R nikitos-cyber/myfinancesapppp
+```
