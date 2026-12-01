@@ -8,21 +8,22 @@ RUN mvn dependency:go-offline -B
 
 COPY src ./src
 
-RUN mvn package -DskipTest
+RUN mvn package -DskipTests
 
-FROM eclipse-temurin:17-jre-alpine
+FROM  tomcat:9.0-jre17-temurin
 
-WORKDIR /app
+RUN rm -rf /usr/local/tomcat/webapps/*
 
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN gruopadd -r appgroup && useradd -r -g appgroup -d /home/app -m appuser \
+    && mkdir -p /home/app/data && chown -R appuser:appgroup /home/app/data /usr/local/tomcat
 
-RUN mkdir -p /home/app/data && chown -R appuser:appgroup /home/app/data
 
-COPY --from=builder --chown=appuser:appgroup /build/target/*.war app.war
+COPY --from=builder --chown=appuser:appgroup /build/target/*.war /usr/local/tomcat/webapps/ROOT.war
 
 USER appuser
+
+ENV CATALINA_OPTS="-Duser.home=/home/app/data"
 
 EXPOSE 8080
 VOLUME /home/app/data
 
-ENTRYPOINT ["java","-jar","app.war"]
