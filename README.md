@@ -416,8 +416,3 @@ docker run -d \
 
 ### Тома
 - `/home/app/data`: постоянные данные
-
-### Проверка происхождения образа
-```bash
-gh attestation verify oci://ghcr.io/nikitos-cyber/myfinancesapp:latest -R nikitos-cyber/myfinancesapppp
-```
