@@ -14,8 +14,8 @@ FROM  tomcat:9.0-jre17-temurin
 
 RUN rm -rf /usr/local/tomcat/webapps/*
 
-RUN gruopadd -r appgroup && useradd -r -g appgroup -d /home/app -m appuser \
-    && mkdir -p /home/app/data && chown -R appuser:appgroup /home/app/data /usr/local/tomcat
+RUN groupadd -r appgroup && useradd -r -g appgroup -d /home/app -m appuser \
+    && mkdir -p /home/app/data && chown -R appuser:appgroup /home/app /usr/local/tomcat
 
 
 COPY --from=builder --chown=appuser:appgroup /build/target/*.war /usr/local/tomcat/webapps/ROOT.war
